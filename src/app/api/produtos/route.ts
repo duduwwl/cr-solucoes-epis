@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 
 export const runtime = 'nodejs';
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
@@ -23,7 +23,7 @@ export async function GET() {
 
     return NextResponse.json(
       { products },
-      { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } },
+      { headers: { 'Cache-Control': 'no-store, max-age=0' } },
     );
   } catch (error) {
     if ((process.env as unknown as Record<string, string | undefined>).SUPABASE_URL) console.error('products_read_failed', error);
