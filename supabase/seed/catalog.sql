@@ -39,6 +39,14 @@ insert into public.product_images (product_id, path, alt_text, sort_order)
   select id, 'w-gogowear-caramelo', 'Bota Gogowear caramelo', 0 from public.products where slug = 'bota-gogowear-caramelo'
   on conflict (product_id, path) do update set sort_order = excluded.sort_order;
 insert into public.products (slug, category_id, name, brand, description, features, size_hint, featured, active, sort_order, source)
+  values ('nobuck-prf', (select id from public.categories where slug = 'calcados'), 'Nobuck PRF', 'Linha CR', 'Bota de segurança em nobuck caramelo, com cano acolchoado, cadarço e solado tratorado.', '["Couro nobuck","Cano acolchoado","Solado tratorado"]'::jsonb, 'Numeração', false, true, 1, 'site')
+  on conflict (slug) do update set category_id = excluded.category_id, name = excluded.name, brand = excluded.brand, description = excluded.description, features = excluded.features, size_hint = excluded.size_hint, featured = excluded.featured, sort_order = excluded.sort_order, updated_at = now()
+  where public.products.source = 'site';
+delete from public.product_images where product_id = (select id from public.products where slug = 'nobuck-prf' and source = 'site');
+insert into public.product_images (product_id, path, alt_text, sort_order)
+  select id, '/images/catalog/nobuck-prf.png', 'Nobuck PRF', 0 from public.products where slug = 'nobuck-prf'
+  on conflict (product_id, path) do update set alt_text = excluded.alt_text, sort_order = excluded.sort_order;
+insert into public.products (slug, category_id, name, brand, description, features, size_hint, featured, active, sort_order, source)
   values ('botina-seguranca-escura', (select id from public.categories where slug = 'calcados'), 'Botina Gogowear preta', 'Gogowear', 'Botina de couro preto com gola acolchoada e solado de borracha. Linha Gogowear: alta durabilidade, conforto e segurança.', '["Couro preto","Gola acolchoada","Solado de borracha"]'::jsonb, 'Numeração', false, true, 1, 'site')
   on conflict (slug) do update set category_id = excluded.category_id, name = excluded.name, brand = excluded.brand, description = excluded.description, features = excluded.features, size_hint = excluded.size_hint, featured = excluded.featured, sort_order = excluded.sort_order, updated_at = now()
   where public.products.source = 'site';

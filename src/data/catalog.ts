@@ -154,6 +154,16 @@ export const products: Product[] = [
     sizeHint: 'Numeração',
   },
   {
+    slug: 'nobuck-prf',
+    name: 'Nobuck PRF',
+    category: 'calcados',
+    brand: 'Linha CR',
+    images: ['/images/catalog/nobuck-prf.png'],
+    description: 'Bota de segurança em nobuck caramelo, com cano acolchoado, cadarço e solado tratorado.',
+    features: ['Couro nobuck', 'Cano acolchoado', 'Solado tratorado'],
+    sizeHint: 'Numeração',
+  },
+  {
     slug: 'botina-seguranca-escura',
     name: 'Coturno de Segurança Latego Preto',
     category: 'calcados',
