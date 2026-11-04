@@ -40,8 +40,8 @@ select item.slug, category.id, item.name, 'Linha CR', item.description, item.fea
 from (
   values
     ('botina-elastica-cinza', 'Botina elástica cinza', 'Botina de segurança em couro cinza com elástico lateral e solado de borracha.', '["Elástico lateral", "Solado aderente", "Uso profissional"]'),
-    ('sapato-ocupacional-branco', 'Sapato ocupacional branco', 'Calçado ocupacional fechado, leve e lavável, indicado para ambientes profissionais.', '["Fechado", "Lavável", "Solado antiderrapante"]'),
-    ('sapato-seguranca-preto', 'Sapato de segurança preto', 'Sapato de segurança preto com elástico lateral e solado resistente para uso diário.', '["Elástico lateral", "Solado resistente", "Uso profissional"]')
+    ('sapato-ocupacional-branco', 'Calçado softwork em EVA', 'Calçado ocupacional fechado, leve e lavável, indicado para ambientes profissionais.', '["Fechado", "Lavável", "Solado antiderrapante"]'),
+    ('sapato-seguranca-preto', 'Sapato de couro Marluvas com proteção de bico em PVC', 'Sapato de segurança preto com elástico lateral e solado resistente para uso diário.', '["Elástico lateral", "Solado resistente", "Uso profissional"]')
 ) as item(slug, name, description, features)
 cross join (select id from public.categories where slug = 'calcados') category
 on conflict (slug) do update set name = excluded.name, description = excluded.description, features = excluded.features, updated_at = now();

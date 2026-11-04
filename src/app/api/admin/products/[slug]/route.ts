@@ -11,8 +11,8 @@ const updatePayload = z.object({
   description: z.string().trim().max(1200),
   features: z.array(z.string().trim().min(1).max(180)).max(12).optional(),
   sizeHint: z.string().trim().max(240).nullable().optional(),
-  // Only the site's own images: a public path under /images/ or an optimized image key.
-  imagePath: z.string().trim().max(500).regex(/^(\/images\/[a-z0-9/_.-]+\.(webp|png|jpe?g)|[wtr]-[a-z0-9-]+)$/i),
+  // Only local catalog files, optimized image keys, or this app's managed Supabase Storage bucket.
+  imagePath: z.string().trim().max(500).regex(/^(\/images\/[a-z0-9/_.-]+\.(webp|png|jpe?g)|https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/product-images\/[a-z0-9/_.-]+\.(webp|png|jpe?g)|[wtr]-[a-z0-9-]+)$/i),
   stockQuantity: z.number().int().min(0).max(999999),
   featured: z.boolean(),
   active: z.boolean(),

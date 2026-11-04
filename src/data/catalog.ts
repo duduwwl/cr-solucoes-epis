@@ -128,8 +128,14 @@ export type Product = {
 };
 
 /** Product photo cut out from the store's own pictures, on a white square. */
-const repairedPhotos = new Set(['luva-impacto-amarela', 'alicate-universal-vonder', 'oculos-sobrepor-incolor']);
-const photo = (slug: string) => repairedPhotos.has(slug) ? `/images/catalog/r-${slug}.png` : `/images/catalog/${slug}.webp`;
+const repairedPhotos: Record<string, string> = {
+  'luva-impacto-amarela': '/images/catalog/r-luva-impacto-amarela.png',
+  'alicate-universal-vonder': '/images/catalog/r-alicate-universal-vonder.png',
+  'luva-raspa-solda-volk': '/images/catalog/r-luva-raspa-solda-volk.png',
+  'oculos-sobrepor-incolor': '/images/catalog/r-oculos-sobrepor-incolor-v2.png',
+  'oculos-macariqueiro-kalipso': '/images/catalog/r-oculos-macariqueiro-kalipso.png',
+};
+const photo = (slug: string) => repairedPhotos[slug] ?? `/images/catalog/${slug}.webp`;
 
 const gogowearText = 'Linha Gogowear: alta durabilidade, conforto e segurança.';
 const gogowearFeatures = ['Alta durabilidade e resistência', 'Conforto térmico e de caminhada', 'Excelente aderência'];
@@ -240,7 +246,7 @@ export const products: Product[] = [
   },
   {
     slug: 'sapato-ocupacional-branco',
-    name: 'Sapato ocupacional branco',
+    name: 'Calçado softwork em EVA',
     category: 'calcados',
     brand: 'Linha CR',
     images: ['/images/catalog/sapato-ocupacional-branco.png'],
@@ -250,7 +256,7 @@ export const products: Product[] = [
   },
   {
     slug: 'sapato-seguranca-preto',
-    name: 'Sapato de segurança preto',
+    name: 'Sapato de couro Marluvas com proteção de bico em PVC',
     category: 'calcados',
     brand: 'Linha CR',
     images: ['/images/catalog/sapato-seguranca-preto.png'],

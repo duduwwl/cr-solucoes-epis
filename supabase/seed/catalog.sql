@@ -523,7 +523,7 @@ insert into public.products (slug, category_id, name, brand, description, featur
   where public.products.source = 'site';
 delete from public.product_images where product_id = (select id from public.products where slug = 'luva-raspa-solda-volk' and source = 'site');
 insert into public.product_images (product_id, path, alt_text, sort_order)
-  select id, '/images/catalog/luva-raspa-solda-volk.webp', 'Luva de raspa para solda Weld Smart', 0 from public.products where slug = 'luva-raspa-solda-volk'
+  select id, '/images/catalog/r-luva-raspa-solda-volk.png', 'Luva de raspa para solda Weld Smart', 0 from public.products where slug = 'luva-raspa-solda-volk'
   on conflict (product_id, path) do update set sort_order = excluded.sort_order;
 insert into public.products (slug, category_id, name, brand, description, features, size_hint, featured, active, sort_order, source)
   values ('luva-nitrilica-superglove', (select id from public.categories where slug = 'luvas'), 'Luva nitrílica Superglove Mechanics', 'Supermax', 'Caixa de luvas nitrílicas de alta resistência com textura diamante, para mecânica, oficinas e manutenção.', '["Textura para pegada","Resistente a óleos","Caixa com 50 unidades"]'::jsonb, null, false, true, 60, 'site')
@@ -555,7 +555,7 @@ insert into public.products (slug, category_id, name, brand, description, featur
   where public.products.source = 'site';
 delete from public.product_images where product_id = (select id from public.products where slug = 'oculos-sobrepor-incolor' and source = 'site');
 insert into public.product_images (product_id, path, alt_text, sort_order)
-  select id, '/images/catalog/oculos-sobrepor-incolor.webp', 'Óculos de sobrepor incolor', 0 from public.products where slug = 'oculos-sobrepor-incolor'
+  select id, '/images/catalog/r-oculos-sobrepor-incolor-v2.png', 'Óculos de sobrepor incolor', 0 from public.products where slug = 'oculos-sobrepor-incolor'
   on conflict (product_id, path) do update set sort_order = excluded.sort_order;
 insert into public.products (slug, category_id, name, brand, description, features, size_hint, featured, active, sort_order, source)
   values ('oculos-lente-verde', (select id from public.categories where slug = 'ocular'), 'Óculos de segurança lente verde', 'Linha profissional', 'Óculos com lente verde para atividades com luminosidade intensa, como corte e solda leve.', '["Lente verde","Hastes ajustáveis","Leve e confortável"]'::jsonb, null, false, true, 64, 'site')
@@ -643,7 +643,7 @@ insert into public.products (slug, category_id, name, brand, description, featur
   where public.products.source = 'site';
 delete from public.product_images where product_id = (select id from public.products where slug = 'oculos-macariqueiro-kalipso' and source = 'site');
 insert into public.product_images (product_id, path, alt_text, sort_order)
-  select id, '/images/catalog/oculos-macariqueiro-kalipso.webp', 'Óculos de maçariqueiro Kalipso', 0 from public.products where slug = 'oculos-macariqueiro-kalipso'
+  select id, '/images/catalog/r-oculos-macariqueiro-kalipso.png', 'Óculos de maçariqueiro Kalipso', 0 from public.products where slug = 'oculos-macariqueiro-kalipso'
   on conflict (product_id, path) do update set sort_order = excluded.sort_order;
 insert into public.products (slug, category_id, name, brand, description, features, size_hint, featured, active, sort_order, source)
   values ('abafador-concha-cinza', (select id from public.categories where slug = 'auditiva'), 'Abafador tipo concha cinza', 'Linha profissional', 'Protetor auditivo tipo concha com arco ajustável e almofadas macias, para uso contínuo em ambientes ruidosos.', '["Arco ajustável","Almofadas macias","Uso contínuo"]'::jsonb, null, false, true, 75, 'site')

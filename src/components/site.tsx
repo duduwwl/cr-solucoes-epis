@@ -212,8 +212,8 @@ export function PageShell({ children }: { children: ReactNode }) {
 /* ───────────── Produtos ───────────── */
 
 export function ProductImage({ name, alt, sizes, eager, className = '' }: { name: string; alt: string; sizes: string; eager?: boolean; className?: string }) {
-  if (name.startsWith('/')) {
-    return <img className={`is-photo ${className}`} src={assetPath(name)} sizes={sizes} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />;
+  if (name.startsWith('/') || name.startsWith('https://')) {
+    return <img className={`is-photo ${className}`} src={name.startsWith('/') ? assetPath(name) : name} sizes={sizes} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />;
   }
   const pic = img(name);
   return (
@@ -1004,6 +1004,7 @@ export function AdminPage() {
   const [authorized, setAuthorized] = useState(false);
   const [items, setItems] = useState<ManagedProduct[]>([]);
   const [notice, setNotice] = useState('');
+  const [uploading, setUploading] = useState(false);
   const blankProduct = { slug: '', categorySlug: categories[0].slug, name: '', brand: 'Linha CR', description: '', imagePath: '', stockQuantity: 0, featured: false, active: true };
   const [form, setForm] = useState(blankProduct);
   const [landing, setLanding] = useState<LandingSettings>(defaultLandingSettings);
@@ -1034,10 +1035,23 @@ export function AdminPage() {
   async function save(event: React.FormEvent) {
     event.preventDefault();
     setNotice('');
+    if (!form.imagePath) { setNotice('Envie uma foto do produto antes de salvar.'); return; }
     const response = await fetch(editingSlug ? `/api/admin/products/${editingSlug}` : '/api/admin/products', { method: editingSlug ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(editingSlug ? form : { ...form, features: [] }) });
     if (!response.ok) { setNotice('Não foi possível salvar. Confira categoria, slug e imagem.'); return; }
     setForm(blankProduct);
     setEditingSlug(null); await loadProducts(); setNotice(editingSlug ? 'Produto atualizado.' : 'Produto criado.');
+  }
+  async function uploadImage(file?: File) {
+    if (!file) return;
+    setUploading(true); setNotice('Enviando foto...');
+    const body = new FormData();
+    body.append('file', file);
+    const response = await fetch('/api/admin/uploads', { method: 'POST', body });
+    const result = await response.json().catch(() => ({}));
+    setUploading(false);
+    if (!response.ok || !result.url) { setNotice(result.error ?? 'Não foi possível enviar a foto.'); return; }
+    setForm((current) => ({ ...current, imagePath: result.url }));
+    setNotice('Foto enviada. Salve o produto para publicar a alteração.');
   }
   async function saveLanding(event: React.FormEvent) {
     event.preventDefault(); setNotice('');
@@ -1077,10 +1091,11 @@ export function AdminPage() {
                 <label>Estoque<input type="number" min="0" step="1" value={form.stockQuantity} onChange={(e) => setForm({ ...form, stockQuantity: Math.max(0, Number(e.target.value)) })} required /></label>
               </div>
               <label>Descrição<textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Resumo curto do produto" /></label>
-              <label>Imagem<input value={form.imagePath} onChange={(e) => setForm({ ...form, imagePath: e.target.value })} placeholder="/images/catalog/produto.png" required /></label>
+              <label>Foto do produto<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => void uploadImage(event.target.files?.[0])} disabled={uploading} /><small>PNG, JPG ou WebP, até 5 MB.</small></label>
+              {form.imagePath && <div className="admin-image-preview"><img src={form.imagePath} alt="Prévia da foto do produto" /><span>{uploading ? 'Enviando...' : 'Envie outra foto para substituir esta.'}</span></div>}
               {!editingSlug && <label>Identificador do link<input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-') })} placeholder="ex.: luva-nitrilica-azul" required /></label>}
               <div className="admin-check-row"><label className="admin-check"><input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} /> Destaque</label><label className="admin-check"><input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} /> Visível no site</label></div>
-              <div className="admin-actions"><button className="pill hot" type="submit">{editingSlug ? 'Atualizar produto' : 'Salvar produto'}</button>{editingSlug && <button className="pill" type="button" onClick={() => { setEditingSlug(null); setForm(blankProduct); }}>Cancelar</button>}</div>
+              <div className="admin-actions"><button className="pill hot" type="submit" disabled={uploading}>{uploading ? 'Enviando foto...' : editingSlug ? 'Atualizar produto' : 'Salvar produto'}</button>{editingSlug && <button className="pill" type="button" onClick={() => { setEditingSlug(null); setForm(blankProduct); }}>Cancelar</button>}</div>
             </form>
             <section className="admin-list" aria-live="polite">
               <div className="admin-list-head"><div><h2>Produtos</h2><span>{items.length} cadastrados</span></div><button type="button" className="textlink" onClick={() => void loadProducts()}>Atualizar</button></div>
