@@ -13,6 +13,7 @@ const updatePayload = z.object({
   sizeHint: z.string().trim().max(240).nullable().optional(),
   // Only the site's own images: a public path under /images/ or an optimized image key.
   imagePath: z.string().trim().max(500).regex(/^(\/images\/[a-z0-9/_.-]+\.(webp|png|jpe?g)|[wtr]-[a-z0-9-]+)$/i),
+  stockQuantity: z.number().int().min(0).max(999999),
   featured: z.boolean(),
   active: z.boolean(),
 });
@@ -26,7 +27,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   try {
     const db = getDb();
     const slug = (await params).slug;
-    const { data: product, error } = await db.from('products').update({ name: parsed.data.name, brand: parsed.data.brand, description: parsed.data.description, ...(parsed.data.features ? { features: parsed.data.features } : {}), size_hint: parsed.data.sizeHint || null, featured: parsed.data.featured, active: parsed.data.active, updated_at: new Date().toISOString() }).eq('slug', slug).select('id, slug').single();
+    const { data: product, error } = await db.from('products').update({ name: parsed.data.name, brand: parsed.data.brand, description: parsed.data.description, ...(parsed.data.features ? { features: parsed.data.features } : {}), size_hint: parsed.data.sizeHint || null, featured: parsed.data.featured, active: parsed.data.active, stock_quantity: parsed.data.stockQuantity, updated_at: new Date().toISOString() }).eq('slug', slug).select('id, slug').single();
     if (error || !product) throw error ?? new Error('Produto não encontrado.');
     const { error: deleteImageError } = await db.from('product_images').delete().eq('product_id', product.id);
     if (deleteImageError) throw deleteImageError;

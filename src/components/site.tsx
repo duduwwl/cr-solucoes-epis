@@ -12,6 +12,7 @@ import { TransitionPanel } from '@/components/ui/transition-panel';
 import { LetterSwapLink } from '@/components/fancy/letter-swap-link';
 import Faq from '@/components/faq';
 import { categories, categoryBySlug, productBySlug, products, relatedProducts, type Product } from '@/data/catalog';
+import { defaultLandingSettings, type LandingSettings } from '@/data/landing';
 import { SITE, assetPath, businessMessage, catalogImage, generalMessage, img, logo, productMessage, whatsappLink } from '@/lib/site';
 
 /* ───────────── Base ───────────── */
@@ -370,16 +371,20 @@ function Categories() {
 
 export function HomePage() {
   const featured = products.filter((p) => p.featured);
+  const [landing, setLanding] = useState<LandingSettings>(defaultLandingSettings);
+  useEffect(() => {
+    fetch('/api/site-settings').then((response) => response.ok ? response.json() : null).then((body) => body?.settings && setLanding(body.settings)).catch(() => undefined);
+  }, []);
   return (
     <PageShell>
-      <main>
+      <main style={{ '--orange': landing.primaryColor } as React.CSSProperties}>
         <section className="hero hero-premium">
           <div className="wrap hero-grid">
             <div className="hero-copy hero-ticket">
-              <p className="hero-ticket-kicker">CR Soluções em EPIs · Lavras, MG</p>
-              <h1>Proteção para trabalho sério.</h1>
+              <p className="hero-ticket-kicker">{landing.heroKicker}</p>
+              <h1>{landing.heroTitle}</h1>
               <p className="hero-sub">
-                EPIs para obra, indústria e equipes. Conte sua atividade; a CR indica o equipamento, confirma o CA e prepara o orçamento.
+                {landing.heroDescription}
               </p>
               <div className="hero-actions">
                 <Link className="pill hot" href="/produtos/">
@@ -994,12 +999,14 @@ export function ContentPage({ type }: { type: 'about' | 'business' | 'privacy' |
 }
 
 export function AdminPage() {
-  type ManagedProduct = { slug: string; name: string; brand: string; description: string; active: boolean; featured: boolean; category?: { slug: string; name: string } | null; images?: { path: string }[] };
+  type ManagedProduct = { slug: string; name: string; brand: string; description: string; active: boolean; featured: boolean; stock_quantity: number; category?: { slug: string; name: string } | null; images?: { path: string }[] };
   const [password, setPassword] = useState('');
   const [authorized, setAuthorized] = useState(false);
   const [items, setItems] = useState<ManagedProduct[]>([]);
   const [notice, setNotice] = useState('');
-  const [form, setForm] = useState({ slug: '', categorySlug: categories[0].slug, name: '', brand: 'Linha CR', description: '', imagePath: '', featured: false, active: true });
+  const blankProduct = { slug: '', categorySlug: categories[0].slug, name: '', brand: 'Linha CR', description: '', imagePath: '', stockQuantity: 0, featured: false, active: true };
+  const [form, setForm] = useState(blankProduct);
+  const [landing, setLanding] = useState<LandingSettings>(defaultLandingSettings);
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
 
   async function loadProducts() {
@@ -1008,21 +1015,32 @@ export function AdminPage() {
     const body = await response.json();
     setItems(body.products ?? []);
   }
+  async function loadLanding() {
+    const response = await fetch('/api/admin/site-settings', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Não foi possível carregar a landing.');
+    const body = await response.json();
+    setLanding(body.settings ?? defaultLandingSettings);
+  }
   async function login(event: React.FormEvent) {
     event.preventDefault();
     setNotice('');
     const response = await fetch('/api/admin/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) });
     if (!response.ok) { setNotice('Senha inválida ou área ainda não configurada.'); return; }
     setPassword(''); setAuthorized(true);
-    try { await loadProducts(); } catch { setNotice('Sessão aberta, mas o banco não respondeu.'); }
+    try { await Promise.all([loadProducts(), loadLanding()]); } catch { setNotice('Sessão aberta, mas o banco não respondeu.'); }
   }
   async function save(event: React.FormEvent) {
     event.preventDefault();
     setNotice('');
     const response = await fetch(editingSlug ? `/api/admin/products/${editingSlug}` : '/api/admin/products', { method: editingSlug ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(editingSlug ? form : { ...form, features: [] }) });
     if (!response.ok) { setNotice('Não foi possível salvar. Confira categoria, slug e imagem.'); return; }
-    setForm({ slug: '', categorySlug: categories[0].slug, name: '', brand: 'Linha CR', description: '', imagePath: '', featured: false, active: true });
+    setForm(blankProduct);
     setEditingSlug(null); await loadProducts(); setNotice(editingSlug ? 'Produto atualizado.' : 'Produto criado.');
+  }
+  async function saveLanding(event: React.FormEvent) {
+    event.preventDefault(); setNotice('');
+    const response = await fetch('/api/admin/site-settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(landing) });
+    setNotice(response.ok ? 'Landing atualizada.' : 'Não foi possível salvar a landing.');
   }
   async function remove(slug: string) {
     if (!window.confirm(`Remover ${slug}?`)) return;
@@ -1032,37 +1050,49 @@ export function AdminPage() {
   }
   function edit(item: ManagedProduct) {
     setEditingSlug(item.slug);
-    setForm({ slug: item.slug, categorySlug: (item.category?.slug ?? categories[0].slug) as typeof categories[number]['slug'], name: item.name, brand: item.brand, description: item.description, imagePath: item.images?.[0]?.path ?? '', featured: item.featured, active: item.active });
+    setForm({ slug: item.slug, categorySlug: (item.category?.slug ?? categories[0].slug) as typeof categories[number]['slug'], name: item.name, brand: item.brand, description: item.description, imagePath: item.images?.[0]?.path ?? '', stockQuantity: item.stock_quantity ?? 0, featured: item.featured, active: item.active });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   return (
     <PageShell>
       <main className="wrap admin-page">
-        <div className="eyebrow orange">ÁREA ADMINISTRATIVA</div>
-        <h1>Catálogo CR.</h1>
+        <div className="eyebrow orange">ÁREA DA GERÊNCIA</div>
+        <h1>Produtos, estoque e landing.</h1>
         {!authorized ? (
           <form className="admin-login" onSubmit={login}>
             <label>Senha de gestão<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
             <button className="pill hot" type="submit">Entrar</button>
           </form>
         ) : (
+          <>
           <div className="admin-grid">
             <form className="admin-form" onSubmit={save}>
-              <h2>{editingSlug ? 'Editar produto' : 'Adicionar produto'}</h2>
+              <h2>{editingSlug ? 'Editar produto e estoque' : 'Adicionar produto'}</h2>
               <label>Nome<input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></label>
               <label>Slug<input disabled={Boolean(editingSlug)} value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-') })} placeholder="ex.: luva-nitrilica-azul" required /></label>
               {!editingSlug && <label>Categoria<select value={form.categorySlug} onChange={(e) => setForm({ ...form, categorySlug: e.target.value as typeof categories[number]['slug'] })}>{categories.map((category) => <option key={category.slug} value={category.slug}>{category.name}</option>)}</select></label>}
               <label>Marca<input value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} required /></label>
+              <label>Estoque<input type="number" min="0" step="1" value={form.stockQuantity} onChange={(e) => setForm({ ...form, stockQuantity: Math.max(0, Number(e.target.value)) })} required /></label>
               <label>Descrição<textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
               <label>Caminho da imagem<input value={form.imagePath} onChange={(e) => setForm({ ...form, imagePath: e.target.value })} placeholder="/images/catalog/produto.png" required /></label>
               <label className="admin-check"><input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} /> Destaque</label>
-              <div className="admin-actions"><button className="pill hot" type="submit">{editingSlug ? 'Atualizar produto' : 'Salvar produto'}</button>{editingSlug && <button className="pill" type="button" onClick={() => { setEditingSlug(null); setForm({ slug: '', categorySlug: categories[0].slug, name: '', brand: 'Linha CR', description: '', imagePath: '', featured: false, active: true }); }}>Cancelar</button>}</div>
+              <label className="admin-check"><input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} /> Produto ativo</label>
+              <div className="admin-actions"><button className="pill hot" type="submit">{editingSlug ? 'Atualizar produto' : 'Salvar produto'}</button>{editingSlug && <button className="pill" type="button" onClick={() => { setEditingSlug(null); setForm(blankProduct); }}>Cancelar</button>}</div>
             </form>
             <section className="admin-list" aria-live="polite">
-              <div><h2>Produtos no banco</h2><button type="button" className="textlink" onClick={() => void loadProducts()}>Atualizar</button></div>
-              {items.map((item) => <article key={item.slug}><div><strong>{item.name}</strong><span>{item.category?.name ?? 'Sem categoria'} · {item.active ? 'Ativo' : 'Inativo'}</span></div><div className="admin-row-actions"><button type="button" onClick={() => edit(item)}>Editar</button><button type="button" onClick={() => void remove(item.slug)}>Remover</button></div></article>)}
+              <div><h2>Produtos e estoque</h2><button type="button" className="textlink" onClick={() => void loadProducts()}>Atualizar</button></div>
+              {items.map((item) => <article key={item.slug}><div><strong>{item.name}</strong><span>{item.category?.name ?? 'Sem categoria'} · {item.stock_quantity} em estoque · {item.active ? 'Ativo' : 'Inativo'}</span></div><div className="admin-row-actions"><button type="button" onClick={() => edit(item)}>Editar</button><button type="button" onClick={() => void remove(item.slug)}>Remover</button></div></article>)}
             </section>
           </div>
+          <form className="admin-form admin-landing" onSubmit={saveLanding}>
+            <h2>Textos e cor da landing</h2>
+            <label>Texto superior<input value={landing.heroKicker} onChange={(e) => setLanding({ ...landing, heroKicker: e.target.value })} required /></label>
+            <label>Título principal<input value={landing.heroTitle} onChange={(e) => setLanding({ ...landing, heroTitle: e.target.value })} required /></label>
+            <label>Descrição<textarea value={landing.heroDescription} onChange={(e) => setLanding({ ...landing, heroDescription: e.target.value })} required /></label>
+            <label>Cor principal<input type="color" value={landing.primaryColor} onChange={(e) => setLanding({ ...landing, primaryColor: e.target.value })} /></label>
+            <button className="pill hot" type="submit">Salvar landing</button>
+          </form>
+          </>
         )}
         {notice && <p className="form-error" role="status">{notice}</p>}
       </main>
