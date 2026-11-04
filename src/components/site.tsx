@@ -337,16 +337,16 @@ function HeroCarousel() {
 const reveal = { hidden: { opacity: 0, y: 26 }, visible: { opacity: 1, y: 0 } };
 const revealTransition = { duration: 0.65, ease: [0.23, 1, 0.32, 1] as const };
 
-function Categories() {
+function Categories({ landing }: { landing: LandingSettings }) {
   return (
     <section className="section categories-section" aria-labelledby="categorias-titulo">
       <div className="wrap">
         <InView once viewOptions={{ margin: '0px 0px -12% 0px' }} variants={reveal} transition={revealTransition} className="section-head">
           <div>
-            <div className="eyebrow orange">LINHAS DE PROTEÇÃO</div>
-            <h2 id="categorias-titulo">Encontre pela necessidade.</h2>
+            <div className="eyebrow orange">{landing.categoriesEyebrow}</div>
+            <h2 id="categorias-titulo">{landing.categoriesTitle}</h2>
           </div>
-          <p className="section-intro">{categories.length} linhas e mais de {Math.floor(products.length / 10) * 10} produtos, da bota ao extintor. Escolha uma para ver os modelos e pedir orçamento.</p>
+          <p className="section-intro">{categories.length} linhas e mais de {Math.floor(products.length / 10) * 10} produtos. {landing.categoriesDescription}</p>
         </InView>
         <AnimatedGroup preset="blur-slide" className="category-grid">
           {categories.map((c) => {
@@ -377,7 +377,7 @@ export function HomePage() {
   }, []);
   return (
     <PageShell>
-      <main style={{ '--orange': landing.primaryColor } as React.CSSProperties}>
+      <main style={{ '--orange': landing.primaryColor, '--paper': landing.pageColor, '--ink': landing.inkColor, '--surface': landing.surfaceColor } as React.CSSProperties}>
         <section className="hero hero-premium">
           <div className="wrap hero-grid">
             <div className="hero-copy hero-ticket">
@@ -388,33 +388,33 @@ export function HomePage() {
               </p>
               <div className="hero-actions">
                 <Link className="pill hot" href="/produtos/">
-                  Ver equipamentos
+                  {landing.heroPrimaryCta}
                 </Link>
                 <a className="hero-secondary" href={whatsappLink(businessMessage)} target="_blank" rel="noreferrer">
-                  Solicitar orçamento
+                  {landing.heroSecondaryCta}
                 </a>
               </div>
               <div className="hero-assurance">
-                <span>ENVIO NACIONAL</span>
-                <span>RETIRADA EM LAVRAS</span>
-                <span>ATENDIMENTO ESPECIALIZADO</span>
+                <span>{landing.assuranceOne}</span>
+                <span>{landing.assuranceTwo}</span>
+                <span>{landing.assuranceThree}</span>
               </div>
             </div>
             <HeroCarousel />
           </div>
         </section>
 
-        <Categories />
+        <Categories landing={landing} />
 
         <section className="section products-section" aria-labelledby="destaques-titulo">
           <div className="wrap">
             <InView once viewOptions={{ margin: '0px 0px -12% 0px' }} variants={reveal} transition={revealTransition} className="section-head">
               <div>
-                <div className="eyebrow orange">CURADORIA CR</div>
-                <h2 id="destaques-titulo">Equipamentos em destaque.</h2>
+                <div className="eyebrow orange">{landing.featuredEyebrow}</div>
+                <h2 id="destaques-titulo">{landing.featuredTitle}</h2>
               </div>
               <Link href="/produtos/" className="pill">
-                Ver catálogo completo
+                {landing.featuredCta}
               </Link>
             </InView>
             <CatalogGrid items={featured} />
@@ -424,8 +424,8 @@ export function HomePage() {
         <section className="strip" aria-labelledby="empresas-titulo">
           <div className="wrap strip-grid">
             <InView once variants={reveal} transition={revealTransition}>
-              <div className="eyebrow">Para empresas · obras · equipes</div>
-              <h2 id="empresas-titulo">Compras em volume com atendimento direto.</h2>
+              <div className="eyebrow">{landing.businessEyebrow}</div>
+              <h2 id="empresas-titulo">{landing.businessTitle}</h2>
             </InView>
             <ul className="strip-list">
               <li>Lista por colaborador, com numeração e tamanhos</li>
@@ -434,7 +434,7 @@ export function HomePage() {
               <li>Retirada em Lavras ou envio para todo o Brasil</li>
             </ul>
             <a href={whatsappLink(businessMessage)} target="_blank" rel="noreferrer" className="pill">
-              Orçamento para empresa
+              {landing.businessCta}
             </a>
           </div>
         </section>
@@ -442,10 +442,10 @@ export function HomePage() {
         <section className="section" aria-labelledby="porque-titulo">
           <div className="wrap story-grid">
             <InView once variants={reveal} transition={revealTransition} className="story-copy">
-              <div className="eyebrow orange">POR QUE ESCOLHER A CR</div>
-              <h2 id="porque-titulo">Atendimento próximo. Compra simples.</h2>
+              <div className="eyebrow orange">{landing.storyEyebrow}</div>
+              <h2 id="porque-titulo">{landing.storyTitle}</h2>
               <p>
-                A CR Soluções em EPIs atende profissionais e empresas em Lavras e em todo o Brasil, com orientação antes da compra e retirada disponível na loja da {SITE.street}.
+                {landing.storyDescription} {SITE.street}.
               </p>
               <Link className="textlink" href="/sobre/">
                 Conheça a CR
@@ -487,9 +487,9 @@ export function HomePage() {
         <section className="section faq" aria-labelledby="faq-titulo">
           <div className="wrap faq-grid">
             <InView once variants={reveal} transition={revealTransition}>
-              <div className="eyebrow orange">DÚVIDAS FREQUENTES</div>
-              <h2 id="faq-titulo">Informação antes da compra.</h2>
-              <p className="section-intro">Confira as respostas mais comuns e fale com a equipe quando precisar.</p>
+              <div className="eyebrow orange">{landing.faqEyebrow}</div>
+              <h2 id="faq-titulo">{landing.faqTitle}</h2>
+              <p className="section-intro">{landing.faqDescription}</p>
             </InView>
             <Faq />
           </div>
@@ -498,16 +498,16 @@ export function HomePage() {
         <section className="section location-section" aria-labelledby="localizacao-titulo">
           <div className="wrap location-grid">
             <div>
-              <div className="eyebrow orange">LOJA FÍSICA · LAVRAS/MG</div>
-              <h2 id="localizacao-titulo">Venha falar com a CR.</h2>
+              <div className="eyebrow orange">{landing.locationEyebrow}</div>
+              <h2 id="localizacao-titulo">{landing.locationTitle}</h2>
               <address>
                 {SITE.street}
                 <br />
                 {SITE.district} · {SITE.city}/{SITE.state}
               </address>
-              <p className="section-intro">Retire seu pedido na loja ou converse com nossa equipe antes de sair.</p>
+              <p className="section-intro">{landing.locationDescription}</p>
               <a className="pill hot" href={SITE.mapsUrl} target="_blank" rel="noreferrer">
-                Abrir rota no Google Maps
+                {landing.locationCta}
               </a>
             </div>
             <iframe
@@ -1008,6 +1008,8 @@ export function AdminPage() {
   const [form, setForm] = useState(blankProduct);
   const [landing, setLanding] = useState<LandingSettings>(defaultLandingSettings);
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
+  const [filter, setFilter] = useState('');
+  const visibleItems = useMemo(() => items.filter((item) => `${item.name} ${item.brand} ${item.category?.name ?? ''}`.toLowerCase().includes(filter.toLowerCase())), [filter, items]);
 
   async function loadProducts() {
     const response = await fetch('/api/admin/products', { cache: 'no-store' });
@@ -1065,31 +1067,35 @@ export function AdminPage() {
           </form>
         ) : (
           <>
-          <div className="admin-grid">
+          <div className="admin-grid admin-products-layout">
             <form className="admin-form" onSubmit={save}>
-              <h2>{editingSlug ? 'Editar produto e estoque' : 'Adicionar produto'}</h2>
-              <label>Nome<input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></label>
-              <label>Slug<input disabled={Boolean(editingSlug)} value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-') })} placeholder="ex.: luva-nitrilica-azul" required /></label>
-              {!editingSlug && <label>Categoria<select value={form.categorySlug} onChange={(e) => setForm({ ...form, categorySlug: e.target.value as typeof categories[number]['slug'] })}>{categories.map((category) => <option key={category.slug} value={category.slug}>{category.name}</option>)}</select></label>}
-              <label>Marca<input value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} required /></label>
-              <label>Estoque<input type="number" min="0" step="1" value={form.stockQuantity} onChange={(e) => setForm({ ...form, stockQuantity: Math.max(0, Number(e.target.value)) })} required /></label>
-              <label>Descrição<textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
-              <label>Caminho da imagem<input value={form.imagePath} onChange={(e) => setForm({ ...form, imagePath: e.target.value })} placeholder="/images/catalog/produto.png" required /></label>
-              <label className="admin-check"><input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} /> Destaque</label>
-              <label className="admin-check"><input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} /> Produto ativo</label>
+              <div className="admin-form-title"><div><span className="eyebrow orange">{editingSlug ? 'Edição' : 'Novo item'}</span><h2>{editingSlug ? form.name : 'Adicionar produto'}</h2></div>{editingSlug && <button className="textlink" type="button" onClick={() => { setEditingSlug(null); setForm(blankProduct); }}>Cancelar edição</button>}</div>
+              <div className="admin-field-grid">
+                <label>Nome<input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></label>
+                <label>Marca<input value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} required /></label>
+                <label>Categoria<select disabled={Boolean(editingSlug)} value={form.categorySlug} onChange={(e) => setForm({ ...form, categorySlug: e.target.value as typeof categories[number]['slug'] })}>{categories.map((category) => <option key={category.slug} value={category.slug}>{category.name}</option>)}</select></label>
+                <label>Estoque<input type="number" min="0" step="1" value={form.stockQuantity} onChange={(e) => setForm({ ...form, stockQuantity: Math.max(0, Number(e.target.value)) })} required /></label>
+              </div>
+              <label>Descrição<textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Resumo curto do produto" /></label>
+              <label>Imagem<input value={form.imagePath} onChange={(e) => setForm({ ...form, imagePath: e.target.value })} placeholder="/images/catalog/produto.png" required /></label>
+              {!editingSlug && <label>Identificador do link<input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-') })} placeholder="ex.: luva-nitrilica-azul" required /></label>}
+              <div className="admin-check-row"><label className="admin-check"><input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} /> Destaque</label><label className="admin-check"><input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} /> Visível no site</label></div>
               <div className="admin-actions"><button className="pill hot" type="submit">{editingSlug ? 'Atualizar produto' : 'Salvar produto'}</button>{editingSlug && <button className="pill" type="button" onClick={() => { setEditingSlug(null); setForm(blankProduct); }}>Cancelar</button>}</div>
             </form>
             <section className="admin-list" aria-live="polite">
-              <div><h2>Produtos e estoque</h2><button type="button" className="textlink" onClick={() => void loadProducts()}>Atualizar</button></div>
-              {items.map((item) => <article key={item.slug}><div><strong>{item.name}</strong><span>{item.category?.name ?? 'Sem categoria'} · {item.stock_quantity} em estoque · {item.active ? 'Ativo' : 'Inativo'}</span></div><div className="admin-row-actions"><button type="button" onClick={() => edit(item)}>Editar</button><button type="button" onClick={() => void remove(item.slug)}>Remover</button></div></article>)}
+              <div className="admin-list-head"><div><h2>Produtos</h2><span>{items.length} cadastrados</span></div><button type="button" className="textlink" onClick={() => void loadProducts()}>Atualizar</button></div>
+              <label className="admin-filter">Buscar produto<input value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="Nome, marca ou categoria" /></label>
+              <div className="admin-rows">{visibleItems.map((item) => <article key={item.slug}><div><strong>{item.name}</strong><span>{item.category?.name ?? 'Sem categoria'} · {item.stock_quantity} em estoque · {item.active ? 'Ativo' : 'Oculto'}</span></div><div className="admin-row-actions"><button type="button" onClick={() => edit(item)}>Editar</button><button type="button" onClick={() => void remove(item.slug)}>Remover</button></div></article>)}</div>
             </section>
           </div>
           <form className="admin-form admin-landing" onSubmit={saveLanding}>
-            <h2>Textos e cor da landing</h2>
-            <label>Texto superior<input value={landing.heroKicker} onChange={(e) => setLanding({ ...landing, heroKicker: e.target.value })} required /></label>
-            <label>Título principal<input value={landing.heroTitle} onChange={(e) => setLanding({ ...landing, heroTitle: e.target.value })} required /></label>
-            <label>Descrição<textarea value={landing.heroDescription} onChange={(e) => setLanding({ ...landing, heroDescription: e.target.value })} required /></label>
-            <label>Cor principal<input type="color" value={landing.primaryColor} onChange={(e) => setLanding({ ...landing, primaryColor: e.target.value })} /></label>
+            <div className="admin-form-title"><div><span className="eyebrow orange">Personalização</span><h2>Textos e cores da landing</h2></div><p>Salve uma vez. A página inicial atualiza sem código.</p></div>
+            <div className="admin-landing-sections">
+              <fieldset><legend>Abertura</legend>{([['heroKicker', 'Texto superior'], ['heroTitle', 'Título principal'], ['heroDescription', 'Descrição'], ['heroPrimaryCta', 'Botão principal'], ['heroSecondaryCta', 'Botão secundário'], ['assuranceOne', 'Destaque 1'], ['assuranceTwo', 'Destaque 2'], ['assuranceThree', 'Destaque 3']] as const).map(([key, label]) => <label key={key}>{label}{key === 'heroDescription' ? <textarea value={landing[key]} onChange={(e) => setLanding({ ...landing, [key]: e.target.value })} /> : <input value={landing[key]} onChange={(e) => setLanding({ ...landing, [key]: e.target.value })} />}</label>)}</fieldset>
+              <fieldset><legend>Seções</legend>{([['categoriesEyebrow', 'Etiqueta categorias'], ['categoriesTitle', 'Título categorias'], ['categoriesDescription', 'Texto categorias'], ['featuredEyebrow', 'Etiqueta destaques'], ['featuredTitle', 'Título destaques'], ['featuredCta', 'Botão destaques'], ['businessEyebrow', 'Etiqueta empresas'], ['businessTitle', 'Título empresas'], ['businessCta', 'Botão empresas']] as const).map(([key, label]) => <label key={key}>{label}{key.endsWith('Description') ? <textarea value={landing[key]} onChange={(e) => setLanding({ ...landing, [key]: e.target.value })} /> : <input value={landing[key]} onChange={(e) => setLanding({ ...landing, [key]: e.target.value })} />}</label>)}</fieldset>
+              <fieldset><legend>Confiança e localização</legend>{([['storyEyebrow', 'Etiqueta confiança'], ['storyTitle', 'Título confiança'], ['storyDescription', 'Texto confiança'], ['faqEyebrow', 'Etiqueta dúvidas'], ['faqTitle', 'Título dúvidas'], ['faqDescription', 'Texto dúvidas'], ['locationEyebrow', 'Etiqueta endereço'], ['locationTitle', 'Título endereço'], ['locationDescription', 'Texto endereço'], ['locationCta', 'Botão mapa']] as const).map(([key, label]) => <label key={key}>{label}{key.endsWith('Description') ? <textarea value={landing[key]} onChange={(e) => setLanding({ ...landing, [key]: e.target.value })} /> : <input value={landing[key]} onChange={(e) => setLanding({ ...landing, [key]: e.target.value })} />}</label>)}</fieldset>
+              <fieldset className="admin-colors"><legend>Cores</legend>{([['primaryColor', 'Cor de destaque'], ['pageColor', 'Fundo da página'], ['surfaceColor', 'Cartões e blocos'], ['inkColor', 'Texto e fundo escuro']] as const).map(([key, label]) => <label key={key}>{label}<span><input type="color" value={landing[key]} onChange={(e) => setLanding({ ...landing, [key]: e.target.value })} /><code>{landing[key]}</code></span></label>)}</fieldset>
+            </div>
             <button className="pill hot" type="submit">Salvar landing</button>
           </form>
           </>

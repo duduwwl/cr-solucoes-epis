@@ -6,11 +6,19 @@ import { getDb } from '@/lib/db';
 import { isTrustedOrigin } from '@/lib/security';
 
 export const runtime = 'nodejs';
+const text = z.string().trim().min(1).max(500);
+const color = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 const payload = z.object({
-  heroKicker: z.string().trim().min(2).max(120),
-  heroTitle: z.string().trim().min(2).max(120),
-  heroDescription: z.string().trim().min(2).max(500),
-  primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  heroKicker: text.max(120), heroTitle: text.max(120), heroDescription: text,
+  heroPrimaryCta: text.max(60), heroSecondaryCta: text.max(60),
+  assuranceOne: text.max(80), assuranceTwo: text.max(80), assuranceThree: text.max(80),
+  categoriesEyebrow: text.max(80), categoriesTitle: text.max(120), categoriesDescription: text,
+  featuredEyebrow: text.max(80), featuredTitle: text.max(120), featuredCta: text.max(60),
+  businessEyebrow: text.max(80), businessTitle: text.max(120), businessCta: text.max(60),
+  storyEyebrow: text.max(80), storyTitle: text.max(120), storyDescription: text,
+  faqEyebrow: text.max(80), faqTitle: text.max(120), faqDescription: text,
+  locationEyebrow: text.max(80), locationTitle: text.max(120), locationDescription: text, locationCta: text.max(60),
+  primaryColor: color, pageColor: color, inkColor: color, surfaceColor: color,
 });
 const denied = () => NextResponse.json({ error: 'Acesso administrativo necessário.' }, { status: 401 });
 

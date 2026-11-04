@@ -824,3 +824,52 @@ h1, h2, h3 { text-wrap: balance; }
 @media (max-width: 390px) {
   .hero-stage { min-height: 480px; height: 136vw; }
 }
+
+/* Painel de gestão: tarefa por vez, leitura rápida e campos tocáveis. */
+.admin-products-layout { align-items: start; }
+.admin-form { border-radius: 10px; box-shadow: 0 12px 30px rgba(23,23,22,.05); }
+.admin-form-title, .admin-list-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.admin-form-title h2, .admin-list-head h2 { margin: 4px 0 0; }
+.admin-form-title p, .admin-list-head span { max-width: 360px; margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.admin-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.admin-check-row { display: flex; flex-wrap: wrap; gap: 18px; }
+.admin-filter { margin-top: 18px; }
+.admin-filter input { margin-top: 7px; }
+.admin-rows { max-height: 620px; overflow: auto; border-top: 1px solid var(--line); }
+.admin-list article { min-height: 72px; }
+.admin-list article strong { font-size: 14px; }
+.admin-row-actions { flex: none; }
+.admin-row-actions button:last-child { color: #9b2c1f; }
+.admin-landing { margin-top: 42px; }
+.admin-landing-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.admin-landing fieldset { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 18px; border: 1px solid var(--line); }
+.admin-landing legend { padding: 0 7px; color: var(--orange); font-size: 12px; font-weight: 760; letter-spacing: .05em; text-transform: uppercase; }
+.admin-landing fieldset label { font-size: 11px; }
+.admin-landing .admin-colors { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.admin-colors label > span { display: flex; align-items: center; gap: 9px; }
+.admin-colors input[type=color] { width: 50px; min-width: 50px; height: 38px; padding: 3px; cursor: pointer; }
+.admin-colors code { color: var(--muted); font-size: 11px; }
+
+/* Carrossel: todo produto cabe no quadro, sem caixa branca sobre fundo escuro. */
+.hero-stage .hero-slide img,
+.hero-stage .hero-slide img.is-cutout,
+.hero-stage .hero-slide img.is-photo { object-fit: contain; object-position: center; padding: 12px 10% !important; background: transparent !important; }
+.hero-stage .hero-slide:has(img[src*="bota-nobuck-prf-transparent"]) { background: var(--ink); }
+.hero-stage .hero-slide:has(img[src*="bota-nobuck-prf-transparent"]) img { filter: drop-shadow(0 18px 22px rgba(0,0,0,.38)); }
+
+@media (max-width: 820px) {
+  .admin-landing-sections { grid-template-columns: 1fr; }
+  .admin-landing .admin-colors { grid-column: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-stage .hero-slide img,
+  .hero-stage .hero-slide img.is-cutout,
+  .hero-stage .hero-slide img.is-photo { padding-inline: 12% !important; }
+}
+@media (max-width: 560px) {
+  .admin-field-grid, .admin-landing .admin-colors { grid-template-columns: 1fr; }
+  .admin-form-title, .admin-list-head { display: grid; }
+  .admin-row-actions { gap: 16px; }
+  .admin-rows { max-height: none; }
+  .hero-stage .hero-slide img,
+  .hero-stage .hero-slide img.is-cutout,
+  .hero-stage .hero-slide img.is-photo { padding: 8px 7% !important; }
+}
