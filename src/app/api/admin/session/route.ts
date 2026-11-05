@@ -34,7 +34,8 @@ export async function POST(request: NextRequest) {
   return response;
 }
 
-export function DELETE() {
+export function DELETE(request: NextRequest) {
+  if (!isTrustedOrigin(request)) return NextResponse.json({ error: 'Origem inválida.' }, { status: 403 });
   const response = NextResponse.json({ ok: true });
   response.cookies.set(adminCookieName, '', { httpOnly: true, secure: true, sameSite: 'strict', maxAge: 0, path: '/' });
   return response;
